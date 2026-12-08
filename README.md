@@ -1,6 +1,6 @@
 # Kaali Teeri
 
-Four-player web game. Create a private room for four people, or choose **Play with 3 bots** to finish a match in one browser.
+Multiplayer web game for 4–8 players. Create a private room for friends, or choose **Play with bots** to finish a match in one browser.
 
 ## Run
 
@@ -14,13 +14,15 @@ Open the URL printed by the server on the host computer. It starts at `http://lo
 
 ## Rules implemented
 
-- Standard 52-card deck, 13 cards per player, 250 card points.
-- Bids from 150 to 250 in steps of 5. Each player may **Wait** once to remain in the auction; on their next turn they must bid or choose **Out**. The last player must bid if nobody else has bid.
-- Bidder chooses the trump suit (sir) and calls a card outside their hand. The partner's identity is revealed when that card is played.
+- Choose 4–6 players with one deck. At six players, two decks are also available. Seven or eight players use two decks. Zero-point cards are removed as needed to deal equally; all 250 or 500 card points remain in play.
+- Bids run from 150 to 250 with one deck and 300 to 500 with two decks, in steps of 5. Each player may **Wait** once to remain in the auction; on their next turn they must bid or choose **Out**. The last player must bid if nobody else has bid.
+- The bidder chooses the trump suit (sir) and calls one card for each partner slot. Even tables have equal teams. At five players, bids below 200 call one partner, otherwise two. At seven players, bids below 400 call two partners, otherwise three. The bidder may call a card in their own hand and fill a partner slot themselves; the opposing team then has one more player.
+- With two decks, the first holder to play a called card fills that partner slot. Called cards are public. The **Teams** button shows revealed partners and the opposing team after all partners are known.
 - Follow the led suit if possible. If void, any card may be played; trump beats the led suit.
-- The led suit is shown in the table center. After the fourth card, all four cards remain visible for five seconds with the trick winner highlighted before points are awarded.
+- The led suit is shown in the table center. After everyone plays, their cards remain visible for five seconds with the trick winner highlighted before points are awarded. If two identical cards appear in one trick, the later one wins.
 - The bidding team wins when it captures at least its bid, including an exact bid. Otherwise the opponents win.
-- Each match adds the bid value to both winners' scores. On an opponent win, both bidder-team players also receive the negative bid value.
+- Each match adds the bid value to each winning player's score. On an opponent win, each player on the bidder's side also receives the negative bid value. A full-screen result announces winners, team card points, and the bid.
+- Select a card, then press **Play card** to confirm. Bids, cards, trick wins, and match wins play different sounds.
 
 Players sign in with Google. PostgreSQL stores player profiles, sessions, room state, and each player's match result. Rooms survive server restarts. Players can resume a prior room after signing in on another browser.
 
