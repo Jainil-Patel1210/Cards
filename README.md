@@ -1,4 +1,4 @@
-# Cards: Kaali Teeri and Mindi Kot
+# Cards: Kaali Teeri, Mindi Kot, and Kachuful
 
 Multiplayer web games for friends. Choose **Create Room** to select the game, player count, deck count, and (for Mindi) trump mode. Friends choose **Join Room** and enter the room code. **Play with bots** fills the other seats for solo testing.
 
@@ -35,7 +35,15 @@ Open the URL printed by the server on the host computer. It starts at `http://lo
 - Teams see trick counts and captured 10s face up. The team with more 10s wins; equal 10s are decided by tricks won, and equal tricks are a draw. Taking every 10 is a **Mindi Kot**: each player on the losing team receives one coat 🧥. Coat totals are saved with each player's Google account and remain visible by their name across rooms.
 - Cards are selected before pressing **Play card**. Tricks stay visible for five seconds, and tosses, deals, plays, trump reveals, wins, and coats have distinct effects.
 
-Players sign in with Google. PostgreSQL stores player profiles, sessions, room state, and each player's match result. Kaali bid points and Mindi wins/coats are tracked separately. Rooms survive server restarts. Players can resume a prior room after signing in on another browser.
+### Kachuful
+
+- Three to six players use one deck; seven or eight use two. Each Kachuful consists of 16 hands with 1, 2, 3, 4, 5, 6, 7, 8, 8, 7, 6, 5, 4, 3, 2, and 1 card per player.
+- Trump rotates every hand: **Ka** (spades), **Ch** (diamonds), **Fu** (clubs), **L** (hearts), then repeats. The first bidder leads the first trick; the first bidder moves one seat clockwise next hand.
+- Everyone bids the exact number of tricks they expect, from zero through the number of cards dealt. The last bidder cannot choose a bid that would make all bids sum to the hand's trick count.
+- Players must follow suit when possible. Trump beats the led suit. With two decks, the later identical winning card wins.
+- An exact bid earns **10 + bid** points, including 10 for an exact zero. A miss earns zero. The separate scoreboard shows each player's bid and score for all 16 hands, with a final celebration for the highest total. Tied highest totals share the win.
+
+Players sign in with Google. PostgreSQL stores player profiles, sessions, room state, and each player's match result. Kaali bid points, Mindi wins/coats, and Kachuful exact bids and points are tracked separately. Rooms survive server restarts. Players can resume a prior room after signing in on another browser.
 
 ## Deploy on Render
 

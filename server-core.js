@@ -4,18 +4,24 @@ import {pool,migrate} from './db.js';
 import {login,session,logout,cookie} from './auth.js';
 import {createRoom,join,leave,start,bid,select,play,resolveTrick,view,legalCards,suit,points,minimumBid,partnerTarget} from './game.js';
 import {createMindiRoom,joinMindi,leaveMindi,startMindi,advanceMindi,draftMindi,hideMindi,askMindi,playMindi,legalMindi,viewMindi} from './mindi.js';
+import {createKachufulRoom,joinKachuful,leaveKachuful,startKachuful,bidKachuful,playKachuful,legalKachuful,resolveKachufulTrick,viewKachuful,forbiddenBid} from './kachuful.js';
 
-const files={'/':'index.html','/app.js':'app.js','/mindi-ui.js':'mindi-ui.js','/style.css':'style.css','/table.css':'table.css','/mindi.css':'mindi.css'};
+const files={'/':'index.html','/app.js':'app.js','/mindi-ui.js':'mindi-ui.js','/kachuful-ui.js':'kachuful-ui.js','/style.css':'style.css','/table.css':'table.css','/mindi.css':'mindi.css','/kachuful.css':'kachuful.css'};
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8'};
 const send=(res,status,data,headers={})=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers});res.end(JSON.stringify(data));};
 const waitMs=650;
 const isMindi=room=>room.game==='mindi';
-const roomView=(room,id)=>isMindi(room)?viewMindi(room,id):view(room,id);
+const isKachuful=room=>room.game==='kachuful';
+const roomView=(room,id)=>isMindi(room)?viewMindi(room,id):isKachuful(room)?viewKachuful(room,id):view(room,id);
 const coatTotal=async(client,playerId)=>(await client.query('SELECT COALESCE(SUM(coats),0)::integer AS total FROM match_results WHERE player_id=$1 AND game=$2',[playerId,'mindi'])).rows[0].total;
 
 function botMove(room){
   const i=room.phase==='draft'?room.players.findIndex(p=>p.id===room.teams[room.draftTeam][0]):room.turn;
-  if(isMindi(room)){
+  if(isKachuful(room)){
+    if(room.phase==='bidding')bidKachuful(room,i,forbiddenBid(room)===0?1:0);
+    else if(room.phase==='playing')playKachuful(room,i,legalKachuful(room,i)[0]);
+    else return false;
+  }else if(isMindi(room)){
     if(room.phase==='draft')draftMindi(room,i,room.players.find(p=>!room.teams.flat().includes(p.id)).id);
     else if(room.phase==='hide')hideMindi(room,i,0);
     else if(room.phase==='playing'){
@@ -38,7 +44,7 @@ function botMove(room){
 function progress(room){
   let changed=false;
   if(isMindi(room))changed=advanceMindi(room);
-  else if(room.phase==='resolving'&&Date.now()>=room.resolveAt){resolveTrick(room);changed=true;}
+  else if(room.phase==='resolving'&&Date.now()>=room.resolveAt){isKachuful(room)?resolveKachufulTrick(room):resolveTrick(room);changed=true;}
   if(changed)room.botAt=Date.now()+waitMs;
   const bot=room.phase==='draft'?room.players.find(p=>p.id===room.teams[room.draftTeam][0]):room.players[room.turn];
   if(bot?.bot&&Date.now()>=(room.botAt||0))changed=botMove(room)||changed;
@@ -48,9 +54,9 @@ function progress(room){
 async function saveResults(client,room,before){
   for(const result of room.scores.slice(before))for(let i=0;i<room.players.length;i++){
     const playerId=room.players[i].userId;if(!playerId)continue;
-    const won=isMindi(room)?result.winner===i%2:result.winner===(i===result.bidder||(result.partners||[result.partner]).includes(i)?0:1);
+    const won=isKachuful(room)?result.award[i]>0:isMindi(room)?result.winner===i%2:result.winner===(i===result.bidder||(result.partners||[result.partner]).includes(i)?0:1);
     const coat=isMindi(room)&&result.kot&&result.winner!==i%2?1:0;
-    await client.query('INSERT INTO match_results(room_code,round,player_id,points,bid,won,game,coats) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING',[room.code,result.round,playerId,result.award[i],result.bid||0,won,isMindi(room)?'mindi':'kaali',coat]);
+    await client.query('INSERT INTO match_results(room_code,round,player_id,points,bid,won,game,coats) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING',[room.code,result.matchKey||result.round,playerId,result.award[i],isKachuful(room)?result.bids[i]:result.bid||0,won,isKachuful(room)?'kachuful':isMindi(room)?'mindi':'kaali',coat]);
   }
 }
 
@@ -62,19 +68,19 @@ async function roomAction(code,player,action,data){
     const room=row.state;let result,changed=false;const before=room.scores.length;
     if(action==='join'){
       if(room.players.some(p=>p.userId===player.id))throw Error('You are already at this table.');
-      const seat=isMindi(room)?joinMindi(room,player.name):join(room,player.name);seat.userId=player.id;if(isMindi(room))room.coats[seat.id]=await coatTotal(client,player.id);result={code,id:seat.id};changed=true;
+      const seat=isMindi(room)?joinMindi(room,player.name):isKachuful(room)?joinKachuful(room,player.name):join(room,player.name);seat.userId=player.id;if(isMindi(room))room.coats[seat.id]=await coatTotal(client,player.id);result={code,id:seat.id};changed=true;
     }else{
       let i=room.players.findIndex(p=>p.userId===player.id);if(i<0)throw Error('Join this room first.');const seatId=room.players[i].id;
-      if(action==='leave'){isMindi(room)?leaveMindi(room,i):leave(room,i);result={ok:true};changed=true;}
+      if(action==='leave'){isMindi(room)?leaveMindi(room,i):isKachuful(room)?leaveKachuful(room,i):leave(room,i);result={ok:true};changed=true;}
       else{
         changed=progress(room);i=room.players.findIndex(p=>p.id===seatId);
-        if(action==='start'){isMindi(room)?startMindi(room,i):start(room);changed=true;}
+        if(action==='start'){isMindi(room)?startMindi(room,i):isKachuful(room)?startKachuful(room,i):start(room);changed=true;}
         else if(action==='draft'&&isMindi(room)){draftMindi(room,i,data.playerId);changed=true;}
         else if(action==='hide'&&isMindi(room)){hideMindi(room,i,data.position);changed=true;}
         else if(action==='ask'&&isMindi(room)){askMindi(room,i);changed=true;}
-        else if(action==='bid'&&!isMindi(room)){bid(room,i,data.value);changed=true;}
-        else if(action==='select'&&!isMindi(room)){select(room,i,data.trump,data.called);changed=true;}
-        else if(action==='play'){isMindi(room)?playMindi(room,i,data.card):play(room,i,data.card);changed=true;}
+        else if(action==='bid'&&!isMindi(room)){isKachuful(room)?bidKachuful(room,i,data.value):bid(room,i,data.value);changed=true;}
+        else if(action==='select'&&!isMindi(room)&&!isKachuful(room)){select(room,i,data.trump,data.called);changed=true;}
+        else if(action==='play'){isMindi(room)?playMindi(room,i,data.card):isKachuful(room)?playKachuful(room,i,data.card):play(room,i,data.card);changed=true;}
         else if(action!=='state')throw Error('Unknown action.');
         if(changed&&!room.botAt)room.botAt=Date.now()+waitMs;
         result=roomView(room,seatId);
@@ -109,11 +115,11 @@ async function handle(req,res){
     const player=await session(req);if(!player){send(res,401,{error:'Sign in required.'});return;}
     if(path==='/api/create'){
       const n=Number(data.playerCount)||4,d=Number(data.deckCount)||1;
-      const room=data.game==='mindi'?createMindiRoom(player.name,!!data.bots,n,d,data.mode||'bandh'):data.game==='kaali'||!data.game?createRoom(player.name,!!data.bots,n,d):null;
+      const room=data.game==='mindi'?createMindiRoom(player.name,!!data.bots,n,d,data.mode||'bandh'):data.game==='kachuful'?createKachufulRoom(player.name,!!data.bots,n,d):data.game==='kaali'||!data.game?createRoom(player.name,!!data.bots,n,d):null;
       if(!room)throw Error('Choose a supported game.');
       room.players[0].userId=player.id;if(isMindi(room))room.coats[room.players[0].id]=await coatTotal(pool,player.id);await pool.query('INSERT INTO rooms(code,state) VALUES($1,$2)',[room.code,JSON.stringify(room)]);send(res,200,{code:room.code,id:room.players[0].id});return;
     }
-    if(path==='/api/profile'){const rows=(await pool.query("SELECT COUNT(*) FILTER (WHERE game='kaali')::integer AS kaali_matches,COALESCE(SUM(points) FILTER (WHERE game='kaali'),0)::integer AS kaali_points,COUNT(*) FILTER (WHERE game='mindi')::integer AS mindi_matches,COUNT(*) FILTER (WHERE game='mindi' AND won)::integer AS mindi_wins,COALESCE(SUM(coats) FILTER (WHERE game='mindi'),0)::integer AS coats FROM match_results WHERE player_id=$1",[player.id])).rows[0];send(res,200,{player,...rows});return;}
+    if(path==='/api/profile'){const rows=(await pool.query("SELECT COUNT(*) FILTER (WHERE game='kaali')::integer AS kaali_matches,COALESCE(SUM(points) FILTER (WHERE game='kaali'),0)::integer AS kaali_points,COUNT(*) FILTER (WHERE game='mindi')::integer AS mindi_matches,COUNT(*) FILTER (WHERE game='mindi' AND won)::integer AS mindi_wins,COALESCE(SUM(coats) FILTER (WHERE game='mindi'),0)::integer AS coats,COUNT(*) FILTER (WHERE game='kachuful')::integer AS kachuful_rounds,COUNT(*) FILTER (WHERE game='kachuful' AND won)::integer AS kachuful_exact,COALESCE(SUM(points) FILTER (WHERE game='kachuful'),0)::integer AS kachuful_points FROM match_results WHERE player_id=$1",[player.id])).rows[0];send(res,200,{player,...rows});return;}
     const code=String(data.code||'').toUpperCase();send(res,200,await roomAction(code,player,path.slice(5),data));
   }catch(e){console.error(e);send(res,e.message==='Sign in required.'?401:400,{error:e.message||'Request failed.'});}
 }
