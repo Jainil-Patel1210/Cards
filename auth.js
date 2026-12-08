@@ -1,0 +1,9 @@
+import {createHash,randomBytes} from 'node:crypto';
+import {OAuth2Client} from 'google-auth-library';
+import {pool} from './db.js';
+const google=new OAuth2Client();
+const hash=s=>createHash('sha256').update(s).digest('hex');
+export async function login(credential){const ticket=await google.verifyIdToken({idToken:credential,audience:process.env.GOOGLE_CLIENT_ID});const p=ticket.getPayload();if(!p?.sub||!p.email_verified)throw Error('Google account could not be verified.');const player=(await pool.query(`INSERT INTO players(id,email,name,picture) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email,name=EXCLUDED.name,picture=EXCLUDED.picture,updated_at=now() RETURNING id,email,name,picture`,[p.sub,p.email,p.name||p.email,p.picture||null])).rows[0];const token=randomBytes(32).toString('base64url');await pool.query(`INSERT INTO sessions(token_hash,player_id,expires_at) VALUES($1,$2,now()+interval '30 days')`,[hash(token),player.id]);return {player,token};}
+export async function session(req){const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('kt_session='))?.slice(11);if(!token)return null;const r=await pool.query(`SELECT p.id,p.email,p.name,p.picture FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=$1 AND s.expires_at>now()`,[hash(token)]);return r.rows[0]||null;}
+export async function logout(req){const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('kt_session='))?.slice(11);if(token)await pool.query('DELETE FROM sessions WHERE token_hash=$1',[hash(token)]);}
+export function cookie(token,req){const secure=req.headers['x-forwarded-proto']==='https'||process.env.NODE_ENV==='production';return `kt_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${secure?'; Secure':''}`;}

@@ -4,7 +4,7 @@ Four-player web game. Create a private room for four people, or choose **Play wi
 
 ## Run
 
-Requires Node.js 18 or newer. From this folder:
+Requires Node.js 20 or newer, PostgreSQL, and a Google Web client ID. Copy `.env.example` to a local environment file or set `DATABASE_URL` and `GOOGLE_CLIENT_ID` in your shell. From this folder:
 
 ```powershell
 node server.js
@@ -22,13 +22,15 @@ Open the URL printed by the server on the host computer. It starts at `http://lo
 - The bidding team wins when it captures at least its bid, including an exact bid. Otherwise the opponents win.
 - Each match adds the bid value to both winners' scores. On an opponent win, both bidder-team players also receive the negative bid value.
 
-The server keeps rooms and scores in memory. Restarting it clears active games. This version is intended for four players on a trusted local network; it has no account system or reconnection recovery beyond the seat stored in each browser.
+Players sign in with Google. PostgreSQL stores player profiles, sessions, room state, and each player's match result. Rooms survive server restarts. Players can resume a prior room after signing in on another browser.
 
 ## Deploy on Render
 
-Connect this repository to a **Web Service** with the Free plan. Use `npm install` as the build command and `npm start` as the start command. The root directory is the repository root. Set the health check path to `/health`. The Node server serves both the frontend files and the game API from one service, so no separate static site is needed.
+Connect this repository to a **Web Service** with the Free plan. Use `npm ci` as the build command and `npm start` as the start command. The root directory is the repository root. Set the health check path to `/health`. The Node server serves both the frontend files and the game API from one service, so no separate static site is needed.
 
-No database is required for the first trial. Active rooms and scores live in the server's memory and will be lost when Render restarts, redeploys, or spins down the service. Add durable storage before relying on long-running games or permanent scores.
+Create a PostgreSQL database and set its **internal URL** as the Web Service's `DATABASE_URL` environment variable. The database and Web Service must be in the same Render account and region. Set `GOOGLE_CLIENT_ID` to a Google OAuth 2.0 **Web application** client ID. Add the deployed `https://...onrender.com` origin to its Authorized JavaScript origins. The sign-in button uses a browser callback, so it needs no Authorized redirect URI. Set both variables before deploying this version.
+
+The server creates its tables at startup. Render Free PostgreSQL expires after 30 days; use a database plan with ongoing retention if player scores must last longer.
 
 ## Checks
 
