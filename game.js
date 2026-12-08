@@ -28,7 +28,10 @@ export function start(room){
   if(room.phase!=='lobby'&&room.phase!=='result')throw Error('Finish the current match before dealing again.');
   const n=count(room);if(room.players.length!==n)throw Error(`${n} players are needed.`);
   const cards=Array.from({length:room.deckCount||1},()=>deck()).flat();
-  while(cards.length%n){const index=cards.findLastIndex(c=>points(c)===0);cards.splice(index,1);}
+  for(const rank of ['2','4','6','8'])for(const suit of ['C','D','H','S']){
+    while(cards.length%n){const index=cards.indexOf(rank+suit);if(index<0)break;cards.splice(index,1);}
+  }
+  if(cards.length%n)throw Error('Cannot divide the cards equally.');
   shuffle(cards);room.handSize=cards.length/n;room.hands=Array.from({length:n},(_,i)=>cards.slice(i*room.handSize,(i+1)*room.handSize));
   room.round++;room.phase='bidding';room.bid=0;room.bidder=null;room.passes=[];room.waited=[];room.trump=null;room.called=null;room.partners=[];room.partner=null;room.partnerCalls=[];room.trick=[];room.tricks=[];room.captured=[0,0];room.winner=null;room.turn=(room.round-1)%n;
 }

@@ -14,7 +14,7 @@ Open the URL printed by the server on the host computer. It starts at `http://lo
 
 ## Rules implemented
 
-- Choose 4–6 players with one deck. At six players, two decks are also available. Seven or eight players use two decks. Zero-point cards are removed as needed to deal equally; all 250 or 500 card points remain in play.
+- Choose 4–6 players with one deck. At six players, two decks are also available. Seven or eight players use two decks. To deal equally, remove 2s first, then 4s, 6s, and 8s, taking clubs before diamonds, hearts, and spades. With two decks, both copies of a card are removed before moving to the next suit. All 250 or 500 card points remain in play.
 - Bids run from 150 to 250 with one deck and 300 to 500 with two decks, in steps of 5. Each player may **Wait** once to remain in the auction; on their next turn they must bid or choose **Out**. The last player must bid if nobody else has bid.
 - The bidder chooses the trump suit (sir) and calls one card for each partner slot. Even tables have equal teams. At five players, bids below 200 call one partner, otherwise two. At seven players, bids below 400 call two partners, otherwise three. The bidder may call a card in their own hand and fill a partner slot themselves; the opposing team then has one more player.
 - With two decks, the first holder to play a called card fills that partner slot. Called cards are public. The **Teams** button shows revealed partners and the opposing team after all partners are known.
