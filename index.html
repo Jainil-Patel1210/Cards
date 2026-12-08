@@ -1,1 +1,44 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaali Teeri</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/table.css"></head><body><main><header><div><span class="eyebrow">THE BLACK THREE</span><h1>Kaali Teeri <span>♠</span></h1></div><div id="roomBadge" class="badge" hidden></div></header><section id="welcome" class="panel welcome"><div class="hero">3<span>♠</span></div><h2>Cards on the table.</h2><p>Choose 4–8 players, call your partners, and play for 250 or 500 points.</p><label>Your name<input id="name" maxlength="24" placeholder="Enter your name" autocomplete="name"></label><div class="actions"><button id="create">Create private table</button><button id="bots" class="secondary">Play with bots</button><div class="join"><input id="roomCode" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="join">Join table</button></div></div></section><section id="game" hidden><div id="notice" class="notice"></div><div class="table"><div id="players" class="players"></div><div class="tableCenter"><div id="center"></div><div id="trick" class="trick"></div></div><div id="dealAnimation" class="dealAnimation" hidden>♠</div></div><section id="controls" class="panel"></section><section class="panel handPanel"><div class="sectionTitle"><h2>Your hand</h2><span id="handCount"></span></div><div id="hand" class="hand"></div></section><details id="scorePanel" class="panel"><summary>Scoreboard <span>Match history and totals</span></summary><div id="scores"></div></details></section><footer>Kaali Teeri · Multiplayer card table</footer></main><script type="module" src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cards · Kaali Teeri & Mindi Kot</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/table.css">
+  <link rel="stylesheet" href="/mindi.css">
+</head>
+<body>
+<main>
+  <header>
+    <div><span class="eyebrow">PLAY TOGETHER</span><h1>Cards <span>♠</span></h1></div>
+    <div id="roomBadge" class="badge" hidden></div>
+  </header>
+  <section id="welcome" class="panel welcome">
+    <div class="hero">3<span>♠</span></div>
+    <h2>Choose your game.</h2>
+    <p>Bring friends to one table for Kaali Teeri or Mindi Kot.</p>
+    <label>Your name<input id="name" maxlength="24" placeholder="Enter your name" autocomplete="name"></label>
+    <div class="homeChoices">
+      <button id="showCreate">Create Room</button>
+      <button id="showJoin" class="secondary">Join Room</button>
+    </div>
+    <div id="createPanel" class="homePanel" hidden>
+      <div class="actions"><button id="create">Create room</button><button id="bots" class="secondary">Play with bots</button></div>
+    </div>
+    <div id="joinPanel" class="homePanel" hidden>
+      <div class="join"><input id="roomCode" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="join">Join table</button></div>
+    </div>
+  </section>
+  <section id="game" hidden>
+    <div id="notice" class="notice"></div>
+    <div class="table"><div id="players" class="players"></div><div class="tableCenter"><div id="center"></div><div id="trick" class="trick"></div></div><div id="dealAnimation" class="dealAnimation" hidden>♠</div></div>
+    <section id="controls" class="panel"></section>
+    <section class="panel handPanel"><div class="sectionTitle"><h2>Your hand</h2><span id="handCount"></span></div><div id="hand" class="hand"></div></section>
+    <details id="scorePanel" class="panel"><summary>Scoreboard <span>Match history and totals</span></summary><div id="scores"></div></details>
+  </section>
+  <footer>Kaali Teeri · Mindi Kot · More games coming</footer>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

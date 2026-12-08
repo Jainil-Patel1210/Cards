@@ -1,6 +1,6 @@
-# Kaali Teeri
+# Cards: Kaali Teeri and Mindi Kot
 
-Multiplayer web game for 4–8 players. Create a private room for friends, or choose **Play with bots** to finish a match in one browser.
+Multiplayer web games for friends. Choose **Create Room** to select the game, player count, deck count, and (for Mindi) trump mode. Friends choose **Join Room** and enter the room code. **Play with bots** fills the other seats for solo testing.
 
 ## Run
 
@@ -14,6 +14,8 @@ Open the URL printed by the server on the host computer. It starts at `http://lo
 
 ## Rules implemented
 
+### Kaali Teeri
+
 - Choose 4–6 players with one deck. At six players, two decks are also available. Seven or eight players use two decks. To deal equally, remove 2s first, then 4s, 6s, and 8s, taking clubs before diamonds, hearts, and spades. With two decks, both copies of a card are removed before moving to the next suit. All 250 or 500 card points remain in play.
 - Bids run from 150 to 250 with one deck and 300 to 500 with two decks, in steps of 5. Each player may **Wait** once to remain in the auction; on their next turn they must bid or choose **Out**. The last player must bid if nobody else has bid.
 - The bidder chooses the trump suit (sir) and calls one card for each partner slot. Even tables have equal teams. At five players, bids below 200 call one partner, otherwise two. At seven players, bids below 400 call two partners, otherwise three. The bidder may call a card in their own hand and fill a partner slot themselves; the opposing team then has one more player.
@@ -24,7 +26,16 @@ Open the URL printed by the server on the host computer. It starts at `http://lo
 - Each match adds the bid value to each winning player's score. On an opponent win, each player on the bidder's side also receives the negative bid value. A full-screen result announces winners, team card points, and the bid.
 - Select a card, then press **Play card** to confirm. Bids, cards, trick wins, and match wins play different sounds.
 
-Players sign in with Google. PostgreSQL stores player profiles, sessions, room state, and each player's match result. Rooms survive server restarts. Players can resume a prior room after signing in on another browser.
+### Mindi Kot
+
+- Four players use one deck; six may use one or two; eight use two. The creator starts after the table fills. Two random captains are chosen and a coin toss decides who picks first. They alternate picks, then players sit in alternating team seats.
+- The first dealer is chosen randomly from the team that lost the toss. The toss winner's teammate seated next to the dealer leads. In later hands, the dealer is chosen from the previous hand's losing team.
+- **Bandh Sir:** The first player sees only shuffled card backs and hides one without seeing its face. The card's suit is trump when a player who cannot follow suit chooses to ask for the reveal. Asking is optional; anyone who asks must play a trump if they hold one. The hidden card returns to its holder's hand when revealed. If nobody asks, it reveals automatically before the holder's last turn.
+- **Cut Sir:** No card is hidden. The first off-suit card played by someone unable to follow suit establishes its suit as trump immediately.
+- Teams see trick counts and captured 10s face up. The team with more 10s wins; equal 10s are decided by tricks won, and equal tricks are a draw. Taking every 10 is a **Mindi Kot**: each player on the losing team receives one coat 🧥. Coat totals are saved with each player's Google account and remain visible by their name across rooms.
+- Cards are selected before pressing **Play card**. Tricks stay visible for five seconds, and tosses, deals, plays, trump reveals, wins, and coats have distinct effects.
+
+Players sign in with Google. PostgreSQL stores player profiles, sessions, room state, and each player's match result. Kaali bid points and Mindi wins/coats are tracked separately. Rooms survive server restarts. Players can resume a prior room after signing in on another browser.
 
 ## Deploy on Render
 
