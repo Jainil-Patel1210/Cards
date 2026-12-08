@@ -28,9 +28,11 @@ Players sign in with Google. PostgreSQL stores player profiles, sessions, room s
 
 Connect this repository to a **Web Service** with the Free plan. Use `npm ci` as the build command and `npm start` as the start command. The root directory is the repository root. Set the health check path to `/health`. The Node server serves both the frontend files and the game API from one service, so no separate static site is needed.
 
-Create a PostgreSQL database and set its **internal URL** as the Web Service's `DATABASE_URL` environment variable. The database and Web Service must be in the same Render account and region. Set `GOOGLE_CLIENT_ID` to a Google OAuth 2.0 **Web application** client ID. Add the deployed `https://...onrender.com` origin to its Authorized JavaScript origins. The sign-in button uses a browser callback, so it needs no Authorized redirect URI. Set both variables before deploying this version.
+Create a Neon PostgreSQL project and set its connection string (including `sslmode=require`) as the Render Web Service's `DATABASE_URL` environment variable. A region near the Render Web Service reduces latency. Set `GOOGLE_CLIENT_ID` to a Google OAuth 2.0 **Web application** client ID. Add the deployed `https://...onrender.com` origin to its Authorized JavaScript origins. The sign-in button uses a browser callback, so it needs no Authorized redirect URI. Set both variables before deploying this version.
 
-The server creates its tables at startup. Render Free PostgreSQL expires after 30 days; use a database plan with ongoing retention if player scores must last longer.
+The server creates its tables at startup. Neon Free storage does not have Render's 30-day database expiration, though its capacity and compute quotas still apply. Keep backups for scores you cannot afford to lose.
+
+The **Leave room** button asks for confirmation. In a lobby it frees the seat. During a match, a bot takes the departing player's seat so the other players can finish.
 
 ## Checks
 
