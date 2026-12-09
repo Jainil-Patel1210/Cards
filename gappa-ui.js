@@ -1,25 +1,18 @@
 let selected=[],order=[],stage='choose',pick=null,prior=null,shownResult=null,chosenRank='A';
 const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const names={A:'Ekka','2':'Doori','3':'Teeri','4':'Chogga','5':'Panja','6':'Chakka','7':'Satta','8':'Attha','9':'Navva','10':'Dassa',J:'Galla',Q:'Rani',K:'Raja'};
-const englishCounts=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen'];
-const englishRanks={A:'aces','2':'twos','3':'threes','4':'fours','5':'fives','6':'sixes','7':'sevens','8':'eights','9':'nines','10':'tens',J:'jacks',Q:'queens',K:'kings'};
-const englishSingle={A:'ace','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten',J:'jack',Q:'queen',K:'king'};
-export function gappaAnnouncement(count,rank,voices=[]){
-  const englishVoice=voices.find(v=>/^en[-_]IN$/i.test(v.lang||''))||voices.find(v=>/^en([-_]|$)/i.test(v.lang||''));
-  const phrase=['Trust me!','No peeking!','Totally genuine!','Nothing suspicious here!'][(count+ranks.indexOf(rank))%4];
-  return {text:`${englishCounts[count]} ${count===1?englishSingle[rank]:englishRanks[rank]}. ${phrase}`,lang:englishVoice?.lang||'en-IN',voice:englishVoice};
-}
+const gujarati={1:'Ek',2:'Be',3:'Tran',4:'Chaar',5:'Paanch',6:'Chha',7:'Saat',8:'Aath',9:'Nav',10:'Das',11:'Agyaar',12:'Baar',13:'Ter',14:'Chaud',15:'Pandar'};
+export const gappaCall=(count,rank)=>`${gujarati[count]} ${names[rank]}`;
 const result=document.createElement('section');result.className='resultScreen gappaResult';result.hidden=true;document.body.append(result);
 const face=id=>id.split('#')[0];
 const place=(el,offset,n)=>{const angle=Math.PI/2+2*Math.PI*offset/n;el.style.left=`${50+47*Math.cos(angle)}%`;el.style.top=`${50+47*Math.sin(angle)}%`;el.style.right='auto';el.style.bottom='auto';el.style.transform='translate(-50%,-50%)';};
 export function resetGappa(){selected=[];order=[];stage='choose';pick=null;prior=null;shownResult=null;chosenRank='A';result.hidden=true;}
 function speak(text){try{if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(text);voice.lang='gu-IN';voice.rate=.9;window.speechSynthesis.speak(voice);}catch{}}
-function speakPlay(count,rank){try{if(!('speechSynthesis' in window))return;const call=gappaAnnouncement(count,rank,window.speechSynthesis.getVoices());const utterance=new SpeechSynthesisUtterance(call.text);utterance.lang=call.lang;if(call.voice)utterance.voice=call.voice;utterance.rate=.9;window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);}catch{}}
 const cardBack='<span class="gappaBack">♠</span>';
 
 export function renderGappa(s,{$,safe,cardHtml,sound,action,leaveButton,teamsButton}){
   if(prior?.code===s.code&&s.event?.at!==prior.eventAt){
-    if(s.event?.type==='play'){sound('card');speakPlay(s.event.count,s.event.claim);}
+    if(s.event?.type==='play'){sound('card');speak(gappaCall(s.event.count,s.event.claim));}
     else if(s.event?.type==='challenge'){sound(s.event.caught?'gappu':'popat');speak(s.event.caught?'Gappu!':'A Popat!');}
     else if(s.event?.type==='discard')sound('trick');
     else if(s.event?.type==='deal')sound('deal');

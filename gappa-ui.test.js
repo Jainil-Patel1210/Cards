@@ -5,7 +5,7 @@ import {createGappaRoom,joinGappa,startGappa,playGappa,challengeGappa,viewGappa}
 const elements=new Map(),appended=[];
 const element=()=>({hidden:false,innerHTML:'',textContent:'',style:{setProperty(){}},dataset:{},classList:{add(){},remove(){}},after(){}});
 globalThis.document={body:{append(node){appended.push(node);}},createElement:element,getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},querySelector(){return document.getElementById('table');},querySelectorAll(){return [];}};
-const {renderGappa,handleGappaClick,resetGappa,gappaAnnouncement}=await import('./gappa-ui.js');
+const {renderGappa,handleGappaClick,resetGappa,gappaCall}=await import('./gappa-ui.js');
 const $=id=>document.getElementById(id);
 const helpers={$ ,safe:x=>x,cardHtml:c=>`<span class="card">${c}</span>`,sound(){},action(){},leaveButton:element(),teamsButton:element()};
 
@@ -31,12 +31,10 @@ test('choosing cards and their positions requires a final play confirmation',()=
   click('',{shift:'0',direction:'1'});assert.equal(calls.length,0);
   click('gappaConfirmPlay');assert.deepEqual(calls,[{path:'gappaPlay',data:{cards:[s.hand[1],s.hand[0]],claim:'A'}}]);
 });
-test('card calls use playful English even when a basic Gujarati voice is installed',()=>{
-  const voices=[{lang:'gu-IN',name:'Gujarati voice'},{lang:'en-IN',name:'English India'}];
-  const call=gappaAnnouncement(5,'A',voices);
-  assert.match(call.text,/five aces/i);assert.match(call.text,/Trust me|No peeking|Totally genuine|Nothing suspicious/i);
-  assert.equal(call.lang,'en-IN');assert.equal(call.voice,voices[1]);
-  assert.match(gappaAnnouncement(1,'6',voices).text,/one six\./i);
+test('card calls use the original Gujarati-style number and rank names',()=>{
+  assert.equal(gappaCall(5,'A'),'Paanch Ekka');
+  assert.equal(gappaCall(2,'3'),'Be Teeri');
+  assert.equal(gappaCall(15,'K'),'Pandar Raja');
 });
 test('the most recent batch is labeled and shown before older batches',()=>{
   resetGappa();const r=createGappaRoom('A');for(const name of ['B','C','D'])joinGappa(r,name);startGappa(r,0);
