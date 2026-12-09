@@ -1,4 +1,4 @@
-# Cards: Kaali Teeri, Mindi Kot, and Kachuful
+# Cards: Kaali Teeri, Mindi Kot, Kachuful, and Gappa
 
 Multiplayer web games for friends. Choose **Create Room** to select the game, player count, deck count, and (for Mindi) trump mode. Friends choose **Join Room** and enter the room code. **Play with bots** fills the other seats for solo testing.
 
@@ -43,7 +43,15 @@ Open the URL printed by the server on the host computer. It starts at `http://lo
 - Players must follow suit when possible. Trump beats the led suit. With two decks, the later identical winning card wins.
 - An exact bid earns **10 + bid** points, including 10 for an exact zero. A miss earns zero. The separate scoreboard shows each player's bid and score for all 16 hands, with a final celebration for the highest total. Tied highest totals share the win.
 
-Players sign in with Google. PostgreSQL stores player profiles, sessions, room state, and each player's match result. Kaali bid points, Mindi wins/coats, and Kachuful exact bids and points are tracked separately. Rooms survive server restarts. Players can resume a prior room after signing in on another browser.
+### Gappa (Bluff)
+
+- Two to five players use one deck; six to eight use two. The entire deck is dealt, with at most one card difference between hands. A random player leads.
+- The leader selects 1–15 cards, calls a rank and count, and either lets the game randomize their placement or arranges the cards before confirming. The face-down cards appear as a matrix on the table. Other players must call that same rank while the pile stays active.
+- Each turn offers **Play**, **Challenge**, or **Pass**. A pass does not remove a player from the round. When everyone passes consecutively, the pile is discarded and the last person to play cards leads the next pile.
+- A challenger chooses one card from the most recent player's batch, then confirms **Reveal card**. If the card matches the called rank, the challenger picks up the whole pile and the challenged player leads. Otherwise the challenged player picks it up and the challenger leads. The revealed card and outcome remain visible briefly while the pile moves toward the loser.
+- Card hands are grouped by rank from Ace through King. Gujarati style rank calls and distinct “Gappu” and “A Popat” effects announce plays and challenges when browser speech is available. The first player out receives a crown; the last receives the potty emoji. Placings are stored with the signed-in player.
+
+Players sign in with Google. PostgreSQL stores player profiles, sessions, room state, and each player's match result. Kaali bid points, Mindi wins/coats, Kachuful exact bids and points, and Gappa wins are tracked separately. Rooms survive server restarts. Players can resume a prior room after signing in on another browser.
 
 ## Deploy on Render
 
