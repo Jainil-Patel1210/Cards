@@ -3,11 +3,17 @@ const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const names={A:'Ekka','2':'Doori','3':'Teeri','4':'Chogga','5':'Panja','6':'Chakka','7':'Satta','8':'Attha','9':'Navva','10':'Dassa',J:'Galla',Q:'Rani',K:'Raja'};
 const gujarati={1:'Ek',2:'Be',3:'Tran',4:'Chaar',5:'Paanch',6:'Chha',7:'Saat',8:'Aath',9:'Nav',10:'Das',11:'Agyaar',12:'Baar',13:'Ter',14:'Chaud',15:'Pandar'};
 export const gappaCall=(count,rank)=>`${gujarati[count]} ${names[rank]}`;
+let voiceMuted=false;
+try{voiceMuted=localStorage.getItem('gappa-voice-muted')==='1';}catch{}
+const voiceButton=document.createElement('button');voiceButton.id='gappaVoiceToggle';voiceButton.className='secondary';voiceButton.hidden=true;document.getElementById('roomBadge').after(voiceButton);
+function updateVoiceButton(){voiceButton.textContent=voiceMuted?'🔇 Unmute voice':'🔊 Mute voice';voiceButton.setAttribute('aria-pressed',String(voiceMuted));voiceButton.setAttribute('aria-label',voiceMuted?'Unmute Gappa voice':'Mute Gappa voice');}
+voiceButton.onclick=()=>{voiceMuted=!voiceMuted;try{localStorage.setItem('gappa-voice-muted',voiceMuted?'1':'0');}catch{}if(voiceMuted)try{window.speechSynthesis?.cancel();}catch{}updateVoiceButton();};
+updateVoiceButton();
 const result=document.createElement('section');result.className='resultScreen gappaResult';result.hidden=true;document.body.append(result);
 const face=id=>id.split('#')[0];
 const place=(el,offset,n)=>{const angle=Math.PI/2+2*Math.PI*offset/n;el.style.left=`${50+47*Math.cos(angle)}%`;el.style.top=`${50+47*Math.sin(angle)}%`;el.style.right='auto';el.style.bottom='auto';el.style.transform='translate(-50%,-50%)';};
-export function resetGappa(){selected=[];order=[];stage='choose';pick=null;prior=null;shownResult=null;chosenRank='A';result.hidden=true;}
-function speak(text){try{if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(text);voice.lang='gu-IN';voice.rate=.9;window.speechSynthesis.speak(voice);}catch{}}
+export function resetGappa(){selected=[];order=[];stage='choose';pick=null;prior=null;shownResult=null;chosenRank='A';result.hidden=true;voiceButton.hidden=true;}
+function speak(text){try{if(voiceMuted||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(text);voice.lang='gu-IN';voice.rate=.9;window.speechSynthesis.speak(voice);}catch{}}
 const cardBack='<span class="gappaBack">♠</span>';
 
 export function renderGappa(s,{$,safe,cardHtml,sound,action,leaveButton,teamsButton}){
@@ -20,7 +26,7 @@ export function renderGappa(s,{$,safe,cardHtml,sound,action,leaveButton,teamsBut
   prior={code:s.code,eventAt:s.event?.at};
   selected=selected.filter(id=>s.hand.includes(id));order=order.filter(id=>selected.includes(id));
   if(s.phase!=='playing'||s.turn!==s.you)stage='choose';
-  $('welcome').hidden=true;$('game').hidden=false;$('roomBadge').hidden=false;leaveButton.hidden=false;teamsButton.hidden=true;
+  $('welcome').hidden=true;$('game').hidden=false;$('roomBadge').hidden=false;leaveButton.hidden=false;teamsButton.hidden=true;voiceButton.hidden=false;updateVoiceButton();
   $('roomBadge').textContent=`GAPPA · ${s.code}`;
   const table=document.querySelector('.table');table.classList.remove('mindiTable','kachufulTable');table.classList.add('gappaTable');table.dataset.count=s.playerCount;
   $('players').innerHTML=s.players.map((_,offset)=>{const i=(s.you+offset)%s.playerCount,place=s.finished.indexOf(i);return `<div class="player ${s.turn===i&&s.phase==='playing'?'active':''} ${place===0?'gappaCrown':''} ${s.phase==='result'&&place===s.playerCount-1?'gappaPotty':''}"><strong>${place===0?'👑 ':''}${safe(s.players[i])}${i===s.you?' (you)':''}${s.phase==='result'&&place===s.playerCount-1?' 💩':''}</strong><small>${place>=0?`Place ${place+1}`:`${s.counts[i]||0} cards`}</small></div>`;}).join('');

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {createGappaRoom,joinGappa,startGappa,playGappa,challengeGappa,viewGappa} from './gappa.js';
 
 const elements=new Map(),appended=[];
-const element=()=>({hidden:false,innerHTML:'',textContent:'',style:{setProperty(){}},dataset:{},classList:{add(){},remove(){}},after(){}});
+const element=()=>({hidden:false,innerHTML:'',textContent:'',style:{setProperty(){}},dataset:{},attributes:{},classList:{add(){},remove(){}},after(node){elements.set(node.id,node);},setAttribute(name,value){this.attributes[name]=value;}});
 globalThis.document={body:{append(node){appended.push(node);}},createElement:element,getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},querySelector(){return document.getElementById('table');},querySelectorAll(){return [];}};
+const storage=new Map();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
 const {renderGappa,handleGappaClick,resetGappa,gappaCall}=await import('./gappa-ui.js');
 const $=id=>document.getElementById(id);
 const helpers={$ ,safe:x=>x,cardHtml:c=>`<span class="card">${c}</span>`,sound(){},action(){},leaveButton:element(),teamsButton:element()};
@@ -43,4 +44,19 @@ test('the most recent batch is labeled and shown before older batches',()=>{
   const html=$('trick').innerHTML;
   assert.ok(html.indexOf('LATEST PLAY')<html.indexOf('class="gappaBatch older'));
   assert.match(html,new RegExp(`LATEST PLAY[\\s\\S]*${r.players[second].name}`));
+});
+test('each player can mute Gappa voice locally without muting sound effects',()=>{
+  resetGappa();const spoken=[],sounds=[];globalThis.window={speechSynthesis:{cancel(){},speak(utterance){spoken.push(utterance.text);}}};
+  globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+  const room=createGappaRoom('A');for(const name of ['B','C','D'])joinGappa(room,name);
+  const h={...helpers,sound:kind=>sounds.push(kind)},id=room.players[0].id;
+  renderGappa(viewGappa(room,id),h);
+  const toggle=$('gappaVoiceToggle');assert.equal(toggle.hidden,false);toggle.onclick();
+  assert.equal(storage.get('gappa-voice-muted'),'1');assert.equal(toggle.attributes['aria-pressed'],'true');
+  startGappa(room,0);const first=room.turn;playGappa(room,first,[room.hands[first][0]],'A');
+  renderGappa(viewGappa(room,id),h);assert.equal(spoken.length,0);assert.ok(sounds.includes('card'));
+  toggle.onclick();assert.equal(storage.get('gappa-voice-muted'),'0');
+  const second=room.turn;playGappa(room,second,[room.hands[second][0]],'A');room.event.at+=1;
+  renderGappa(viewGappa(room,id),h);assert.equal(spoken.length,1);
+  resetGappa();assert.equal(toggle.hidden,true);
 });
