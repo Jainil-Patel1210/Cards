@@ -17,7 +17,7 @@ test('played order is kept, cards remain hidden and cannot be selected twice',()
 });
 test('challenge chooses latest batch only and the wrong side picks up the whole pile',()=>{
   for(const caught of [true,false]){
-    const r=make(),first=r.turn,second=(first+1)%r.playerCount,card=r.hands[second][0],claim=caught?(cardRank(card)==='A'?'K':'A'):cardRank(card),firstCard=r.hands[first][0];playGappa(r,first,[firstCard],claim);
+    const r=make(),first=r.turn,second=(first-1+r.playerCount)%r.playerCount,card=r.hands[second][0],claim=caught?(cardRank(card)==='A'?'K':'A'):cardRank(card),firstCard=r.hands[first][0];playGappa(r,first,[firstCard],claim);
     playGappa(r,second,[card],claim);const challenger=r.turn;
     assert.throws(()=>challengeGappa(r,challenger,1),/most recent/);
     challengeGappa(r,challenger,0);assert.equal(r.event.caught,caught);
@@ -30,7 +30,15 @@ test('all players passing discards pile, returns lead to last player and crowns 
   // Exercise finishing with a one-card hand while retaining the other dealt cards.
   r.hands[first]=[cards[0]];playGappa(r,first,[cards[0]],cardRank(cards[0]));
   for(let x=0;x<3;x++)passGappa(r,r.turn);
-  assert.equal(r.pile.length,0);assert.equal(r.finished[0],first);assert.equal(r.turn,(first+1)%3);
+  assert.equal(r.pile.length,0);assert.equal(r.finished[0],first);assert.equal(r.turn,(first-1+3)%3);
+});
+test('turns and passes move anticlockwise, including after a skipped finished seat',()=>{
+  const r=make(5),first=r.turn;
+  playGappa(r,first,[r.hands[first][0]],'A');
+  assert.equal(r.turn,(first-1+5)%5);
+  const second=r.turn;passGappa(r,second);assert.equal(r.turn,(second-1+5)%5);
+  r.finished=[(r.turn-1+5)%5];
+  const third=r.turn;passGappa(r,third);assert.equal(r.turn,(third-2+5)%5);
 });
 test('complete games reach a crown and a last-place result across table sizes',()=>{
   for(const n of [2,3,4,5,6,7,8]){

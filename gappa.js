@@ -4,7 +4,7 @@ import {deck} from './game.js';
 const shuffle=cards=>{for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}return cards;};
 export const cardFace=id=>id.split('#')[0];
 export const cardRank=id=>cardFace(id).slice(0,-1);
-const next=(room,i)=>{for(let step=1;step<=room.playerCount;step++){const p=(i+step)%room.playerCount;if(!room.finished.includes(p))return p;}return i;};
+const next=(room,i)=>{for(let step=1;step<=room.playerCount;step++){const p=(i-step+room.playerCount)%room.playerCount;if(!room.finished.includes(p))return p;}return i;};
 const active=room=>room.players.map((_,i)=>i).filter(i=>!room.finished.includes(i));
 const checkTurn=(room,i)=>{if(room.phase!=='playing'||room.turn!==i||room.finished.includes(i))throw Error('It is not your turn.');};
 const finish=(room,i)=>{if(room.hands[i].length===0&&!room.finished.includes(i))room.finished.push(i);if(room.finished.length===room.playerCount-1){room.finished.push(active(room)[0]);room.phase='result';room.turn=null;room.scores.push({round:room.round,order:[...room.finished]});}};
